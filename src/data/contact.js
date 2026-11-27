@@ -20,7 +20,7 @@ export const contactContent = {
     {
       label: 'LinkedIn',
       handle: 'linkedin.com/in/harshitajoshi',
-      href: 'https://www.linkedin.com',
+      href: 'https://www.linkedin.com/in/harshita-joshi-a76040383/',
       external: true,
     },
     {

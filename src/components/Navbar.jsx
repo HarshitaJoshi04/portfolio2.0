@@ -32,10 +32,24 @@ export default function Navbar() {
 
   return (
     <header className="site-header">
-      <a className="wordmark interactive" href="#top" aria-label="Harshita Joshi home">
-        <span className="wordmark-mark">H<span>J</span></span>
-        <span className="wordmark-name">Harshita Joshi<small>Creative developer</small></span>
-      </a>
+<a
+  className="wordmark interactive flex items-center gap-2 sm:gap-3 shrink-0 min-w-0"
+  href="#top"
+  aria-label="Harshita Joshi home"
+>
+  <span className="wordmark-mark shrink-0 scale-[0.85] sm:scale-100 origin-left">
+    <span>H J</span>
+  </span>
+
+  <span className="wordmark-name min-w-0 flex flex-col">
+    <span className="text-[12px] sm:text-sm whitespace-nowrap">
+      Harshita Joshi
+    </span>
+    <small className="text-[9px] sm:text-[11px] whitespace-nowrap">
+      Creative developer
+    </small>
+  </span>
+</a>
       <nav ref={nav} className={`desktop-nav ${open ? 'is-open' : ''}`} aria-label="Main navigation">
         {navItems.map((item, index) => <a key={item.label} className="nav-link interactive" href={item.href} onClick={() => setOpen(false)}><span className="nav-index">0{index + 1}</span>{item.label}<ArrowUpRight size={13} strokeWidth={1.7} /></a>)}
       </nav>
