@@ -23,11 +23,11 @@ export const contactContent = {
       href: 'https://www.linkedin.com/in/harshita-joshi-a76040383/',
       external: true,
     },
-    {
-      label: 'GitHub',
-      handle: 'github.com/HarshitaJoshi04',
-      href: 'https://github.com',
-      external: true,
-    },
+{
+  label: 'Chat on WhatsApp',
+  handle: 'Available for freelance projects',
+  href: 'https://wa.me/918191895423',
+  external: true,
+},
   ],
 }
