@@ -1,22 +1,124 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
 import { useSound } from '../hooks/useSound.js'
+import { hasProjectValue } from '../data/projects.js'
 
 // Sound names already used in your SoundEffects.jsx
 const SOUND_SPREAD = 'sectionWhoosh' // deck fans out (whoosh)
-const SOUND_CARD = 'projectHover' // hovering a single card (the "point" sound)
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), Math.max(min, max))
+}
+
+function getProjectMedia(project = {}) {
+  const media = project.media || {}
+  return {
+    image: hasProjectValue(media.image) ? media.image : '',
+    video: hasProjectValue(media.video) ? media.video : '',
+    poster: hasProjectValue(media.poster) ? media.poster : '',
+  }
+}
+
+function isSafeHttpUrl(value) {
+  if (!hasProjectValue(value)) return false
+  try {
+    return ['http:', 'https:'].includes(new URL(value, window.location.href).protocol)
+  } catch {
+    return false
+  }
+}
+
+function canUsePreview() {
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches
+}
+
+function ProjectFallback({ number, label }) {
+  return (
+    <div
+      className="absolute inset-0 flex items-center justify-center overflow-hidden"
+      style={{
+        background:
+          'radial-gradient(circle at 30% 20%, rgba(114, 188, 235, 0.26), transparent 62%), linear-gradient(160deg, #0b1a30, #050b16)',
+      }}
+    >
+      <span
+        className="absolute inset-0 opacity-[0.14]"
+        aria-hidden="true"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(220, 234, 243, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(220, 234, 243, 0.2) 1px, transparent 1px)',
+          backgroundSize: '34px 34px',
+        }}
+      />
+      <span className="relative flex flex-col items-center gap-1.5 text-center text-[#f2f7fb]">
+        <span className="font-serif text-4xl leading-none">{number}</span>
+        <span className="text-[8px] uppercase tracking-[0.24em] text-white/55">Media in progress</span>
+      </span>
+      <span className="sr-only">{label}</span>
+    </div>
+  )
+}
+
+function ProjectVisual({ project, number = '01', label = 'Project preview' }) {
+  const { image, video, poster } = getProjectMedia(project)
+  const [videoFailed, setVideoFailed] = useState(false)
+  const [imageFailed, setImageFailed] = useState(false)
+
+  useEffect(() => {
+    setVideoFailed(false)
+    setImageFailed(false)
+  }, [image, video])
+
+  const showVideo = Boolean(video) && !videoFailed
+  const showImage = Boolean(image) && !imageFailed && !showVideo
+
+  return (
+    <div className="absolute inset-0">
+      {showVideo && (
+        <video
+          className="absolute inset-0 h-full w-full object-cover"
+          src={video}
+          poster={poster || image || undefined}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          onError={() => setVideoFailed(true)}
+          aria-label={label}
+        />
+      )}
+      {!showVideo && showImage && (
+        <img
+          className="absolute inset-0 h-full w-full object-cover"
+          src={image}
+          alt={label}
+          loading="lazy"
+          onError={() => setImageFailed(true)}
+        />
+      )}
+      {!showVideo && !showImage && <ProjectFallback number={number} label={label} />}
+    </div>
+  )
+}
 
 export default function ProjectDeck({ projects }) {
   const { play } = useSound()
-  const [spread, setSpread] = useState(false) // cards fanned out?
-  const [hover, setHover] = useState(null) // index of hovered card
-  const [active, setActive] = useState(null) // project shown in modal
-  const [visible, setVisible] = useState(false) // drives modal animation
+  const [spread, setSpread] = useState(false)
+  const [hover, setHover] = useState(null)
+  const [active, setActive] = useState(null)
+  const [visible, setVisible] = useState(false)
+  const [previewProject, setPreviewProject] = useState(null)
+  const [previewVisible, setPreviewVisible] = useState(false)
   const startY = useRef(0)
   const cooldown = useRef(0)
-  const spreadRef = useRef(false) // guards against playing the sound repeatedly
+  const spreadRef = useRef(false)
+  const previewRef = useRef(null)
+  const previewTarget = useRef({ x: 0, y: 0 })
+  const previewCurrent = useRef({ x: 0, y: 0 })
 
   const mid = (projects.length - 1) / 2
+  const activeIndex = active ? projects.indexOf(active) : -1
 
   const openSpread = (force = false) => {
     if (spreadRef.current) return
@@ -30,7 +132,55 @@ export default function ProjectDeck({ projects }) {
     spreadRef.current = false
     setSpread(false)
     setHover(null)
+    setPreviewVisible(false)
   }
+
+  const updatePreviewTarget = (event, immediate = false) => {
+    if (!canUsePreview()) return
+    const rect = previewRef.current?.getBoundingClientRect()
+    const width = rect?.width || Math.min(260, window.innerWidth * 0.24)
+    const height = rect?.height || width * 0.75 + 34
+    const position = {
+      x: clamp(event.clientX + 26, 12, window.innerWidth - width - 12),
+      y: clamp(event.clientY - height * 0.5, 12, window.innerHeight - height - 12),
+    }
+    previewTarget.current = position
+    if (immediate) previewCurrent.current = { ...position }
+  }
+
+  const handleDeckPointerEnter = (event) => {
+    if (event.pointerType !== 'touch') openSpread()
+  }
+
+  const handleDeckPointerMove = (event) => {
+    if (event.pointerType !== 'touch') openSpread()
+    updatePreviewTarget(event)
+  }
+
+  const handleDeckPointerLeave = (event) => {
+    if (event.pointerType === 'touch') return
+    closeSpread()
+  }
+
+  useEffect(() => {
+    if (!previewVisible || !previewProject) return
+    const element = previewRef.current
+    if (!element) return
+    let frame = 0
+
+    const render = () => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const ease = reduced ? 1 : 0.16
+      previewCurrent.current.x += (previewTarget.current.x - previewCurrent.current.x) * ease
+      previewCurrent.current.y += (previewTarget.current.y - previewCurrent.current.y) * ease
+      element.style.transform = `translate3d(${previewCurrent.current.x}px, ${previewCurrent.current.y}px, 0)`
+      frame = requestAnimationFrame(render)
+    }
+
+    element.style.transform = `translate3d(${previewCurrent.current.x}px, ${previewCurrent.current.y}px, 0)`
+    frame = requestAnimationFrame(render)
+    return () => cancelAnimationFrame(frame)
+  }, [previewVisible, previewProject])
 
   /* 1. Scroll away -> cards go back to the stack */
   useEffect(() => {
@@ -38,7 +188,7 @@ export default function ProjectDeck({ projects }) {
     startY.current = window.scrollY
     const onScroll = () => {
       if (Math.abs(window.scrollY - startY.current) > 30) {
-        cooldown.current = Date.now() + 700 // don't instantly re-open
+        cooldown.current = Date.now() + 700
         closeSpread()
       }
     }
@@ -59,6 +209,7 @@ export default function ProjectDeck({ projects }) {
   }, [active])
 
   const openModal = (project) => {
+    setPreviewVisible(false)
     setActive(project)
     requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true)))
   }
@@ -68,7 +219,7 @@ export default function ProjectDeck({ projects }) {
     setTimeout(() => setActive(null), 500)
   }
 
-  const onCardClick = (project) => (spread ? openModal(project) : openSpread(true)) // 1st tap spreads on touch
+  const onCardClick = (project) => (spread ? openModal(project) : openSpread(true))
 
   /* card position: stacked vs spread */
   const cardStyle = (i) => {
@@ -84,50 +235,90 @@ export default function ProjectDeck({ projects }) {
       {/* ---------- DECK ---------- */}
       <div
         className="relative mx-auto h-[520px] w-full md:h-[640px]"
-        onMouseEnter={() => openSpread()}
-        onMouseMove={() => openSpread()}
-        onMouseLeave={closeSpread}
+        onPointerEnter={handleDeckPointerEnter}
+        onPointerMove={handleDeckPointerMove}
+        onPointerLeave={handleDeckPointerLeave}
       >
-        {projects.map((p, i) => (
-          <button
-            key={p.id ?? p.title}
-            type="button"
-            style={cardStyle(i)}
-            onClick={() => onCardClick(p)}
-            onMouseEnter={() => {
-              setHover(i)
-              if (spreadRef.current) play(SOUND_CARD)
-            }}
-            onMouseLeave={() => setHover(null)}
-            className="absolute left-1/2 top-1/2 aspect-[3/4.2] w-[200px] text-left transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] md:w-[260px]"
-          >
-            <div
-              className={`flex h-full flex-col gap-3 rounded-2xl border border-white/10 bg-[#1b1a16] p-2.5 text-[#f3f1ea] shadow-2xl transition-transform duration-500 ${
-                spread && hover === i ? '-translate-y-6 scale-105' : ''
-              }`}
+        {projects.map((p, i) => {
+          const technologies = Array.isArray(p.technologies) ? p.technologies.filter(hasProjectValue) : []
+          return (
+            <button
+              key={p.id ?? p.name}
+              type="button"
+              data-project-card
+              style={cardStyle(i)}
+              onClick={() => onCardClick(p)}
+              onPointerEnter={(event) => {
+                setHover(i)
+                if (!canUsePreview()) return
+                setPreviewProject(p)
+                setPreviewVisible(true)
+                updatePreviewTarget(event, true)
+              }}
+              onPointerLeave={() => {
+                setHover(null)
+                setPreviewVisible(false)
+              }}
+              className="project-deck-card absolute left-1/2 top-1/2 aspect-[3/4.2] w-[200px] text-left transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] md:w-[260px]"
             >
               <div
-                className="relative flex-1 overflow-hidden rounded-xl"
-                style={{ background: `radial-gradient(120% 90% at 20% 0%, ${p.accent || '#c9ff4d'}, #12110e 70%)` }}
+                className={`flex h-full flex-col gap-3 rounded-2xl border border-white/10 bg-[#1b1a16] p-2.5 text-[#f3f1ea] shadow-2xl transition-transform duration-500 ${
+                  spread && hover === i ? '-translate-y-6 scale-105' : ''
+                }`}
               >
-                {p.image && <img src={p.image} alt="" draggable="false" className="h-full w-full object-cover" />}
-                <span className="absolute bottom-2 left-3 font-serif text-4xl leading-none text-white mix-blend-difference">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-              </div>
+                <div
+                  className="relative flex-1 overflow-hidden rounded-xl"
+                  style={{ background: `radial-gradient(120% 90% at 20% 0%, ${p.accent || '#c9ff4d'}, #12110e 70%)` }}
+                >
+                  <ProjectVisual project={p} number={String(i + 1).padStart(2, '0')} label={`${p.name} preview`} />
+                  <span className="absolute bottom-2 left-3 z-10 font-serif text-4xl leading-none text-white mix-blend-difference">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                </div>
 
-              <div className="px-1.5 pb-1.5">
-                <p className="text-xs text-white/60">{p.category}{p.year && `, ${p.year}`}</p>
-                <h3 className="font-serif text-2xl leading-none">{p.title}</h3>
+                <div className="px-1.5 pb-1.5">
+                  <p className="text-xs text-white/60">{p.category}{hasProjectValue(p.year) && `, ${p.year}`}</p>
+                  <h3 className="font-serif text-2xl leading-none">{p.name}</h3>
+                  {technologies.length > 0 && (
+                    <p className="mt-1 truncate text-[10px] text-white/45">{technologies.join(' · ')}</p>
+                  )}
+                </div>
               </div>
-            </div>
-          </button>
-        ))}
+            </button>
+          )
+        })}
 
         <p className="pointer-events-none absolute inset-x-0 bottom-0 text-center text-sm text-neutral-500">
           {spread ? 'Pick a card to read the case study' : 'Hover or tap to spread the deck'}
         </p>
       </div>
+
+      {/* ---------- CURSOR PREVIEW ---------- */}
+      {previewProject && (
+        <div
+          ref={previewRef}
+          className="project-preview"
+          style={{
+            opacity: previewVisible ? 1 : 0,
+            visibility: previewVisible ? 'visible' : 'hidden',
+            zIndex: 60,
+            transform: `translate3d(${previewCurrent.current.x}px, ${previewCurrent.current.y}px, 0)`,
+          }}
+          aria-hidden="true"
+        >
+          <div className="project-preview-media">
+            <ProjectVisual
+              project={previewProject}
+              number={String(projects.indexOf(previewProject) + 1).padStart(2, '0')}
+              label={`${previewProject.name} preview`}
+            />
+          </div>
+          <div className="project-preview-caption">
+            <span>{previewProject.name}</span>
+            <span>{previewProject.category}</span>
+          </div>
+        </div>
+      )}
 
       {/* ---------- MODAL ---------- */}
       {active && (
@@ -150,26 +341,22 @@ export default function ProjectDeck({ projects }) {
               <X size={18} />
             </button>
 
-            {/* image side */}
             <div
               className="relative min-h-[220px] overflow-hidden md:min-h-[480px]"
               style={{ background: `radial-gradient(110% 80% at 15% 0%, ${active.accent || '#c9ff4d'}, #12110e 70%)` }}
             >
-              {active.image && (
-                <img
-                  src={active.image}
-                  alt={active.title}
-                  className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out ${visible ? 'scale-100' : 'scale-125'}`}
-                />
-              )}
+              <ProjectVisual
+                project={active}
+                number={String(activeIndex + 1).padStart(2, '0')}
+                label={`${active.name} preview`}
+              />
             </div>
 
-            {/* text side */}
             <div className="flex flex-col gap-5 p-6 md:p-12">
-              <p className="text-sm text-neutral-500">{active.category}{active.year && `, ${active.year}`}</p>
+              <p className="text-sm text-neutral-500">{active.category}{hasProjectValue(active.year) && `, ${active.year}`}</p>
 
               <h3 className="font-serif text-5xl leading-[0.92] tracking-tight md:text-7xl">
-                {active.title.split(' ').map((word, i) => (
+                {active.name.split(' ').map((word, i) => (
                   <span key={i} className="block overflow-hidden pb-1">
                     <span
                       className={`block transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] ${visible ? 'translate-y-0' : 'translate-y-full'}`}
@@ -187,29 +374,27 @@ export default function ProjectDeck({ projects }) {
                 <p className="max-w-[46ch] text-base leading-relaxed text-neutral-700">{active.description}</p>
 
                 <dl className="divide-y divide-black/15 border-y border-black/15 text-sm">
-                  {active.role && <Row label="Role" value={active.role} />}
-                  {active.duration && <Row label="Timeline" value={active.duration} />}
-                  {(active.tags || active.stack)?.length > 0 && (
-                    <Row label="Built with" value={(active.tags || active.stack).join(', ')} />
+                  {technologiesForModal(active).length > 0 && (
+                    <Row label="Built with" value={technologiesForModal(active).join(', ')} />
                   )}
                 </dl>
 
                 <div className="flex flex-wrap gap-2.5">
-                  {(active.link || active.live) && (
+                  {isSafeHttpUrl(active.liveUrl) && (
                     <a
-                      href={active.link || active.live}
+                      href={active.liveUrl}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noreferrer noopener"
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#14130f] px-5 py-3 text-sm font-medium text-[#f3f1ea] transition hover:-translate-y-0.5"
                     >
                       Visit live site <ArrowUpRight size={16} />
                     </a>
                   )}
-                  {(active.github || active.repo) && (
+                  {isSafeHttpUrl(active.githubUrl) && (
                     <a
-                      href={active.github || active.repo}
+                      href={active.githubUrl}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noreferrer noopener"
                       className="inline-flex items-center gap-1.5 rounded-full border border-[#14130f] px-5 py-3 text-sm font-medium transition hover:-translate-y-0.5 hover:bg-[#14130f] hover:text-[#f3f1ea]"
                     >
                       View code <ArrowUpRight size={16} />
@@ -223,6 +408,10 @@ export default function ProjectDeck({ projects }) {
       )}
     </>
   )
+}
+
+function technologiesForModal(project) {
+  return Array.isArray(project.technologies) ? project.technologies.filter(hasProjectValue) : []
 }
 
 function Row({ label, value }) {

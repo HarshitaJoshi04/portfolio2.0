@@ -1,13 +1,25 @@
-import playroom from "../../dist/assets/playroom.png";
-import playroom1 from "../../dist/assets/playroom.mp4";
-import clothingbrand from "../../dist/assets/clothing-brand.png";
-import clothingbrand1 from "../../dist/assets/clothing-brand.mp4";
-
+import playroom from "../assets/playroom.png";
+import playroom1 from "../assets/playroom.mp4";
+import clothingbrand from "../assets/clothing-brand.png";
+import clothingbrand1 from "../assets/clothing-brand.mp4";
+import invoice from "../assets/invoice.png";
+import invoice1 from "../assets/invoice.mp4";
 
 export const projects = [
+    {
+    id: 'project-01',
+    number: '01',
+    name: 'Invoice Automation',
+    category: '[CATEGORY]',
+    year: '[YEAR]',
+    description: 'A interactive web experience for automating invoice generation and management.',
+    technologies: ['Next.js', 'Node.js', , 'MongoDB','n8n'],
+    liveUrl: 'https://ai-invoice-fv19.onrender.com',
+    media: { image: invoice, video: invoice1 },
+  },
   {
-    id: "project-01",
-    number: "01",
+    id: "project-02",
+    number: "02",
     name: "Playroom",
     category: "Web Development",
     description: "A modern, interactive web experience with a playful visual identity.",
@@ -19,28 +31,17 @@ export const projects = [
     },
   },
   {
-    id: 'project-02',
-    number: '02',
+    id: 'project-03',
+    number: '03',
     name: 'Clothing-Store',
     category: 'Web Development',
     description: 'A modern, interactive web experience for a clothing brand.',
-    technologies: ['React.js', 'Tailwind CSS', 'Node.js','javascript'],
+    technologies: ['React.js', 'Tailwind CSS', ,'javascript'],
     liveUrl: 'https://clothing-brand-gray.vercel.app/#shop',
    
     media: { image: clothingbrand, video:clothingbrand1 ,  },
   },
-  {
-    id: 'project-03',
-    number: '03',
-    name: '[PROJECT NAME]',
-    category: '[CATEGORY]',
-    year: '[YEAR]',
-    description: '[ONE-LINE PROJECT DESCRIPTION]',
-    technologies: ['Node.js', 'PostgreSQL'],
-    liveUrl: '[LIVE URL]',
-    githubUrl: '[GITHUB URL]',
-    media: { image: '[IMAGE PATH]', video: '', poster: '' },
-  },
+
   {
     id: 'project-04',
     number: '04',

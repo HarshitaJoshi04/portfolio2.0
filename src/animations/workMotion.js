@@ -8,7 +8,7 @@ export function initWorkMotion(section) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const context = gsap.context(() => {
     const headingLetters = gsap.utils.toArray('.work-heading-letter')
-    const projectCards = gsap.utils.toArray('.project-card')
+    const projectCards = gsap.utils.toArray('.project-deck-card')
     if (reducedMotion) {
       gsap.set([headingLetters, projectCards, '.work-index', '.work-intro-copy'], { clearProps: 'all' })
       return
@@ -26,9 +26,8 @@ export function initWorkMotion(section) {
     projectCards.forEach((card, index) => {
       gsap.fromTo(
         card,
-        { y: 32, autoAlpha: 0 },
+        { autoAlpha: 0 },
         {
-          y: 0,
           autoAlpha: 1,
           duration: 0.75,
           delay: (index % 2) * 0.08,

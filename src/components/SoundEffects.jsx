@@ -3,7 +3,7 @@ import { useSound } from '../hooks/useSound.js'
 
 function closestInteractive(target) {
   if (!(target instanceof Element)) return null
-  return target.closest('.nav-link, .title-letter, .project-trigger, .social-link-item, .approach-row')
+  return target.closest('.nav-link, .title-letter, .project-deck-card, .social-link-item, .approach-row')
 }
 
 export default function SoundEffects() {
@@ -16,7 +16,7 @@ export default function SoundEffects() {
       play(
         target.classList.contains('nav-link') || target.classList.contains('social-link-item')
           ? 'navHover'
-          : target.classList.contains('project-trigger')
+          : target.classList.contains('project-deck-card')
             ? 'projectHover'
             : 'textHover',
       )
@@ -24,7 +24,7 @@ export default function SoundEffects() {
     const onFocus = (event) => {
       const target = closestInteractive(event.target)
       if (target?.classList.contains('nav-link') || target?.classList.contains('social-link-item')) play('navHover')
-      else if (target?.classList.contains('project-trigger')) play('projectHover')
+      else if (target?.classList.contains('project-deck-card')) play('projectHover')
     }
     const onClick = (event) => {
       if (!(event.target instanceof Element)) return

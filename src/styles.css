@@ -1507,9 +1507,11 @@ button {
   opacity: 0;
   visibility: hidden;
   transform-origin: top left;
+  transition: opacity 0.32s ease, visibility 0.32s ease;
   will-change: transform;
 }
 .project-preview-media {
+  position: relative;
   overflow: hidden;
   aspect-ratio: 4/3;
   border: 1px solid rgba(220, 234, 243, 0.2);
