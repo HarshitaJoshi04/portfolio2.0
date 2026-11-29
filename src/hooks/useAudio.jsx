@@ -8,12 +8,14 @@ function readPreference() {
   try {
     const value = JSON.parse(window.sessionStorage.getItem(PREFERENCE_KEY) || 'null')
     return {
-      enabled: Boolean(value?.enabled),
-      volume: Number.isFinite(value?.volume) ? Math.max(0, Math.min(1, value.volume)) : 0.34,
+      enabled: value?.enabled ?? true,
+      volume: Number.isFinite(value?.volume)
+        ? Math.max(0, Math.min(1, value.volume))
+        : 0.34,
       ambient: Boolean(value?.ambient),
     }
   } catch {
-    return { enabled: false, volume: 0.34, ambient: false }
+    return { enabled: true, volume: 0.34, ambient: false }
   }
 }
 
