@@ -1,22 +1,20 @@
 import { useEffect, useState } from 'react'
-
-function hasMediaPath(value) {
-  return typeof value === 'string' && value.trim().length > 0 && !/^\[[^\]]+\]$/.test(value.trim())
-}
+import { hasProjectValue } from '../data/projects.js'
 
 export default function ProjectMedia({ media = {}, number = '01', label = 'Project preview', className = '' }) {
   const [failed, setFailed] = useState(false)
+  const video = hasProjectValue(media.video) ? media.video : ''
+  const image = hasProjectValue(media.image) ? media.image : ''
+  const poster = hasProjectValue(media.poster) ? media.poster : image || undefined
+
   useEffect(() => setFailed(false), [media.image, media.video, media.poster])
-  const video = hasMediaPath(media.video) ? media.video : ''
-  const image = hasMediaPath(media.image) ? media.image : ''
-  const poster = hasMediaPath(media.poster) ? media.poster : undefined
 
   return (
     <div className={`project-media ${className}`}>
       {video && !failed ? (
         <video className="project-media-asset" src={video} poster={poster} autoPlay muted loop playsInline onError={() => setFailed(true)} aria-label={label} />
       ) : image && !failed ? (
-        <img className="project-media-asset" src={image} alt={label} loading="lazy" onError={() => setFailed(true)} />
+        <img className="project-media-asset" src={image} alt={label} loading="lazy" draggable="false" onError={() => setFailed(true)} />
       ) : (
         <div className="project-media-fallback" role="img" aria-label={`${label} placeholder`}>
           <div className="fallback-grid" aria-hidden="true" />

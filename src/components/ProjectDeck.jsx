@@ -10,6 +10,14 @@ function clamp(value, min, max) {
   return Math.min(Math.max(value, min), Math.max(min, max))
 }
 
+function getSpreadStep() {
+  if (typeof window === 'undefined') return 56
+  const width = window.innerWidth
+  if (width < 640) return Math.min(width * 0.11, 56)
+  if (width < 1024) return Math.min(width * 0.14, 110)
+  return Math.min(width * 0.18, 240)
+}
+
 function getProjectMedia(project = {}) {
   const media = project.media || {}
   return {
@@ -35,7 +43,7 @@ function canUsePreview() {
 function ProjectFallback({ number, label }) {
   return (
     <div
-      className="absolute inset-0 flex items-center justify-center overflow-hidden"
+      className="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden"
       style={{
         background:
           'radial-gradient(circle at 30% 20%, rgba(114, 188, 235, 0.26), transparent 62%), linear-gradient(160deg, #0b1a30, #050b16)',
@@ -73,10 +81,10 @@ function ProjectVisual({ project, number = '01', label = 'Project preview' }) {
   const showImage = Boolean(image) && !imageFailed && !showVideo
 
   return (
-    <div className="absolute inset-0">
+    <div className="w-full">
       {showVideo && (
         <video
-          className="absolute inset-0 h-full w-full object-cover"
+          className="block h-auto w-full"
           src={video}
           poster={poster || image || undefined}
           autoPlay
@@ -90,10 +98,11 @@ function ProjectVisual({ project, number = '01', label = 'Project preview' }) {
       )}
       {!showVideo && showImage && (
         <img
-          className="absolute inset-0 h-full w-full object-cover"
+          className="block h-auto w-full"
           src={image}
           alt={label}
           loading="lazy"
+          draggable="false"
           onError={() => setImageFailed(true)}
         />
       )}
@@ -110,6 +119,7 @@ export default function ProjectDeck({ projects }) {
   const [visible, setVisible] = useState(false)
   const [previewProject, setPreviewProject] = useState(null)
   const [previewVisible, setPreviewVisible] = useState(false)
+  const [spreadStep, setSpreadStep] = useState(getSpreadStep)
   const startY = useRef(0)
   const cooldown = useRef(0)
   const spreadRef = useRef(false)
@@ -138,7 +148,7 @@ export default function ProjectDeck({ projects }) {
   const updatePreviewTarget = (event, immediate = false) => {
     if (!canUsePreview()) return
     const rect = previewRef.current?.getBoundingClientRect()
-    const width = rect?.width || Math.min(260, window.innerWidth * 0.24)
+    const width = rect?.width || clamp(window.innerWidth * 0.26, 168, 260)
     const height = rect?.height || width * 0.75 + 34
     const position = {
       x: clamp(event.clientX + 26, 12, window.innerWidth - width - 12),
@@ -181,6 +191,12 @@ export default function ProjectDeck({ projects }) {
     frame = requestAnimationFrame(render)
     return () => cancelAnimationFrame(frame)
   }, [previewVisible, previewProject])
+
+  useEffect(() => {
+    const onResize = () => setSpreadStep(getSpreadStep())
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
 
   /* 1. Scroll away -> cards go back to the stack */
   useEffect(() => {
@@ -225,7 +241,7 @@ export default function ProjectDeck({ projects }) {
   const cardStyle = (i) => {
     const d = i - mid
     const transform = spread
-      ? `translate(-50%, -50%) translateX(calc(${d} * min(18vw, 240px))) translateY(${d * d * 14}px) rotate(${d * 4.5}deg)`
+      ? `translate(-50%, -50%) translateX(${d * spreadStep}px) translateY(${d * d * 14}px) rotate(${d * 4.5}deg)`
       : `translate(-50%, -50%) translate(${d * 7}px, ${d * -5}px) rotate(${d * 2.4}deg)`
     return { transform, zIndex: hover === i ? 50 : i + 1, transitionDelay: `${Math.abs(d) * 40}ms` }
   }
@@ -234,7 +250,7 @@ export default function ProjectDeck({ projects }) {
     <>
       {/* ---------- DECK ---------- */}
       <div
-        className="relative mx-auto h-[520px] w-full md:h-[640px]"
+        className="project-deck relative mx-auto w-full"
         onPointerEnter={handleDeckPointerEnter}
         onPointerMove={handleDeckPointerMove}
         onPointerLeave={handleDeckPointerLeave}
@@ -259,7 +275,7 @@ export default function ProjectDeck({ projects }) {
                 setHover(null)
                 setPreviewVisible(false)
               }}
-              className="project-deck-card absolute left-1/2 top-1/2 aspect-[3/4.2] w-[200px] text-left transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] md:w-[260px]"
+              className="project-deck-card absolute left-1/2 top-1/2 text-left transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)]"
             >
               <div
                 className={`flex h-full flex-col gap-3 rounded-2xl border border-white/10 bg-[#1b1a16] p-2.5 text-[#f3f1ea] shadow-2xl transition-transform duration-500 ${
@@ -267,20 +283,20 @@ export default function ProjectDeck({ projects }) {
                 }`}
               >
                 <div
-                  className="relative flex-1 overflow-hidden rounded-xl"
+                  className="relative w-full overflow-hidden rounded-xl"
                   style={{ background: `radial-gradient(120% 90% at 20% 0%, ${p.accent || '#c9ff4d'}, #12110e 70%)` }}
                 >
                   <ProjectVisual project={p} number={String(i + 1).padStart(2, '0')} label={`${p.name} preview`} />
-                  <span className="absolute bottom-2 left-3 z-10 font-serif text-4xl leading-none text-white mix-blend-difference">
+                  <span className="absolute bottom-1.5 left-2.5 z-10 font-serif text-2xl leading-none text-white mix-blend-difference sm:bottom-2 sm:left-3 sm:text-4xl">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                 </div>
 
                 <div className="px-1.5 pb-1.5">
-                  <p className="text-xs text-white/60">{p.category}{hasProjectValue(p.year) && `, ${p.year}`}</p>
-                  <h3 className="font-serif text-2xl leading-none">{p.name}</h3>
+                  <p className="text-[10px] text-white/60 sm:text-xs">{p.category}{hasProjectValue(p.year) && `, ${p.year}`}</p>
+                  <h3 className="font-serif text-lg leading-none sm:text-2xl">{p.name}</h3>
                   {technologies.length > 0 && (
-                    <p className="mt-1 truncate text-[10px] text-white/45">{technologies.join(' · ')}</p>
+                    <p className="mt-1 truncate text-[9px] text-white/45 sm:text-[10px]">{technologies.join(' · ')}</p>
                   )}
                 </div>
               </div>
@@ -288,7 +304,7 @@ export default function ProjectDeck({ projects }) {
           )
         })}
 
-        <p className="pointer-events-none absolute inset-x-0 bottom-0 text-center text-sm text-neutral-500">
+        <p className="pointer-events-none absolute inset-x-0 bottom-0 text-center text-[11px] text-neutral-500 sm:text-sm">
           {spread ? 'Pick a card to read the case study' : 'Hover or tap to spread the deck'}
         </p>
       </div>
@@ -322,27 +338,27 @@ export default function ProjectDeck({ projects }) {
 
       {/* ---------- MODAL ---------- */}
       {active && (
-        <div className="fixed inset-0 z-[1000] grid place-items-center p-3 md:p-10" role="dialog" aria-modal="true">
+        <div className="project-modal-overlay fixed inset-0 z-[1000] grid place-items-center p-3 md:p-10" role="dialog" aria-modal="true" data-lenis-prevent>
           <div
             onClick={closeModal}
-            className={`absolute inset-0 bg-black/70 backdrop-blur-md transition-opacity duration-500 ${visible ? 'opacity-100' : 'opacity-0'}`}
+            className={`project-modal-backdrop absolute inset-0 bg-black/70 backdrop-blur-md transition-opacity duration-500 ${visible ? 'opacity-100' : 'opacity-0'}`}
           />
 
           <article
-            className={`relative grid max-h-full w-full max-w-5xl overflow-auto rounded-[28px] bg-[#f3f1ea] text-[#14130f] shadow-2xl transition-all duration-700 ease-[cubic-bezier(.16,1,.3,1)] md:grid-cols-2 ${
+            className={`project-modal-panel relative grid overflow-auto rounded-[28px] bg-[#f3f1ea] text-[#14130f] shadow-2xl transition-all duration-700 ease-[cubic-bezier(.16,1,.3,1)] lg:grid-cols-2 ${
               visible ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-12 scale-95 opacity-0'
             }`}
           >
             <button
               onClick={closeModal}
               aria-label="Close"
-              className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-[#14130f] text-[#f3f1ea] transition-transform duration-300 hover:rotate-90"
+              className="project-modal-close absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-[#14130f] text-[#f3f1ea] transition-transform duration-300 hover:rotate-90"
             >
               <X size={18} />
             </button>
 
             <div
-              className="relative min-h-[220px] overflow-hidden md:min-h-[480px]"
+              className="project-modal-media relative w-full overflow-hidden"
               style={{ background: `radial-gradient(110% 80% at 15% 0%, ${active.accent || '#c9ff4d'}, #12110e 70%)` }}
             >
               <ProjectVisual
@@ -352,7 +368,7 @@ export default function ProjectDeck({ projects }) {
               />
             </div>
 
-            <div className="flex flex-col gap-5 p-6 md:p-12">
+            <div className="project-modal-content flex flex-col gap-5 p-6 md:p-12">
               <p className="text-sm text-neutral-500">{active.category}{hasProjectValue(active.year) && `, ${active.year}`}</p>
 
               <h3 className="font-serif text-5xl leading-[0.92] tracking-tight md:text-7xl">
@@ -385,7 +401,7 @@ export default function ProjectDeck({ projects }) {
                       href={active.liveUrl}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#14130f] px-5 py-3 text-sm font-medium text-[#f3f1ea] transition hover:-translate-y-0.5"
+                      className="pm-action inline-flex items-center gap-1.5 rounded-full bg-[#14130f] px-5 py-3 text-sm font-medium text-[#f3f1ea] transition hover:-translate-y-0.5"
                     >
                       Visit live site <ArrowUpRight size={16} />
                     </a>
@@ -395,7 +411,7 @@ export default function ProjectDeck({ projects }) {
                       href={active.githubUrl}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#14130f] px-5 py-3 text-sm font-medium transition hover:-translate-y-0.5 hover:bg-[#14130f] hover:text-[#f3f1ea]"
+                      className="pm-action inline-flex items-center gap-1.5 rounded-full border border-[#14130f] px-5 py-3 text-sm font-medium transition hover:-translate-y-0.5 hover:bg-[#14130f] hover:text-[#f3f1ea]"
                     >
                       View code <ArrowUpRight size={16} />
                     </a>

@@ -1,11 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import MagneticButton from "../components/MagneticButton.jsx";
 import { initHeroMotion } from "../animations/heroMotion.js";
 
 export default function Hero() {
   const hero = useRef(null);
-  useEffect(() => initHeroMotion({ hero: hero.current }), []);
+  // Layout effect: the hidden start state is applied before the first paint,
+  // so the hero never flashes visible -> hidden -> animates on reload.
+  useLayoutEffect(() => initHeroMotion({ hero: hero.current }), []);
 
   const first = "Harshita".split("");
   const last = "Joshi".split("");

@@ -4,7 +4,7 @@ import clothingbrand from "../assets/clothing-brand.png";
 import clothingbrand1 from "../assets/clothing-brand.mp4";
 import invoice from "../assets/invoice.png";
 import invoice1 from "../assets/invoice.mp4";
-
+import kzEdxPoster from "../assets/kzEdxPoster.png";
 export const projects = [
     {
     id: 'project-01',
@@ -42,18 +42,18 @@ export const projects = [
     media: { image: clothingbrand, video:clothingbrand1 ,  },
   },
 
-  {
-    id: 'project-04',
-    number: '04',
-    name: '[PROJECT NAME]',
-    category: '[CATEGORY]',
-    year: '[YEAR]',
-    description: '[ONE-LINE PROJECT DESCRIPTION]',
-    technologies: ['AI / LLM', 'Python'],
-    liveUrl: '[LIVE URL]',
-    githubUrl: '[GITHUB URL]',
-    media: { image: '[IMAGE PATH]', video: '', poster: '' },
-  },
+  
+{
+  id: 'project-04',
+  number: '04',
+  name: 'KZ EDX Pro',
+  category: 'Product Campaign / Graphic Design',
+  year: '2026',
+  description: 'A product campaign concept for the KZ EDX Pro in-ear monitors. I photographed the earphones in warm, directional light and designed a minimalist editorial poster around the tagline "Hear every detail."',
+  technologies: ['Canva', 'Product Photography'],
+  liveUrl: '',
+  media: { image: kzEdxPoster, video: '', poster: '' },
+},
   {
     id: 'project-05',
     number: '05',

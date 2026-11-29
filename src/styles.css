@@ -857,12 +857,65 @@ button {
 
 @media (max-width: 900px) {
   .site-header {
-    padding: 0 5vw;
-    grid-template-columns: 1fr auto auto;
-    gap: 24px;
+    height: 76px;
+    padding: 0 4.5vw;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 12px;
+  }
+  .wordmark {
+    gap: 9px;
+  }
+  .wordmark-name small {
+    display: none;
+  }
+  .header-actions {
+    gap: 8px;
+  }
+  .availability {
+    display: none;
+  }
+  .menu-toggle {
+    display: grid;
+    place-items: center;
+    padding: 8px;
+    z-index: 22;
+  }
+  .menu-toggle svg {
+    width: 20px;
+    height: 20px;
   }
   .desktop-nav {
-    gap: 20px;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 14px 4.5vw 18px;
+    background: rgba(8, 11, 18, 0.97);
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    gap: 6px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition:
+      opacity 0.3s,
+      transform 0.3s,
+      visibility 0.3s;
+  }
+  .desktop-nav.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .nav-link {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(220, 234, 243, 0.12);
+    font-size: 13px;
+  }
+  .nav-link svg {
+    opacity: 1;
+    transform: none;
+    margin-left: auto;
   }
   .hero-title {
     flex-direction: column;
@@ -1502,7 +1555,7 @@ button {
   top: 0;
   left: 0;
   z-index: 18;
-  width: min(260px, 24vw);
+  width: min(clamp(168px, 26vw, 260px), calc(100vw - 24px));
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
@@ -1513,14 +1566,9 @@ button {
 .project-preview-media {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 4/3;
   border: 1px solid rgba(220, 234, 243, 0.2);
   background: #0a1a30;
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.38);
-}
-.project-preview .project-media-fallback {
-  min-height: 0;
-  height: 100%;
 }
 .project-preview-caption {
   display: flex;
@@ -1537,24 +1585,19 @@ button {
 .project-media {
   position: relative;
   width: 100%;
-  height: 100%;
-  min-height: 200px;
   overflow: hidden;
   background: #0a1a30;
 }
 .project-media-asset {
   display: block;
   width: 100%;
-  height: 100%;
-  min-height: inherit;
-  object-fit: cover;
+  height: auto;
 }
 .project-media-fallback {
   position: relative;
   display: flex;
   width: 100%;
-  height: 100%;
-  min-height: inherit;
+  aspect-ratio: 4 / 5;
   align-items: center;
   justify-content: center;
   overflow: hidden;
@@ -2523,5 +2566,80 @@ button {
   .contact-bottombar {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 430px) {
+  .site-header {
+    padding: 0 16px;
+  }
+  .wordmark-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+  .wordmark-name > span {
+    font-size: 11px;
+  }
+  .sound-toggle {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+  .desktop-nav {
+    padding-inline: 16px;
+  }
+}
+
+
+/* ── Navbar sizing for tablet + mobile (desktop untouched) ── */
+@media (max-width: 900px) {
+  .site-header {
+    padding-left: max(4.5vw, env(safe-area-inset-left));
+    padding-right: max(4.5vw, env(safe-area-inset-right));
+  }
+  .wordmark-name {
+    min-width: 0;
+  }
+  .wordmark-name > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 640px) {
+  .site-header {
+    height: 68px;
+    padding-left: max(18px, env(safe-area-inset-left));
+    padding-right: max(18px, env(safe-area-inset-right));
+  }
+  .desktop-nav {
+    top: 100%;
+    padding-left: max(18px, env(safe-area-inset-left));
+    padding-right: max(18px, env(safe-area-inset-right));
+  }
+  .menu-toggle {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+@media (max-width: 430px) {
+  .site-header {
+    height: 64px;
+    gap: 4px;
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+  .wordmark {
+    gap: 8px;
+  }
+  .wordmark-mark {
+    width: 28px;
+    height: 28px;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+  .desktop-nav {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
   }
 }

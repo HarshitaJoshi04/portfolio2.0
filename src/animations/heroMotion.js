@@ -11,14 +11,42 @@ export function initHeroMotion({ hero }) {
   const pin = hero.querySelector('.hero-pin')
   if (!reducedMotion) hero.classList.add('has-motion')
 
+  // A reload should always start cleanly at the hero. Without this the browser
+  // restores the old scroll position before the pinned hero exists, which makes
+  // the page jump and plays the entrance animation off-screen.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+  if (!window.location.hash) window.scrollTo(0, 0)
+  ScrollTrigger.clearScrollMemory('manual')
+
   const ctx = gsap.context(() => {
     const letters = gsap.utils.toArray('.title-letter')
     if (!reducedMotion) {
-      const entrance = gsap.timeline({ defaults: { ease: 'expo.out' } })
+      // Built paused: the hidden start state is applied immediately (before paint),
+      // and playback waits for the web fonts so the title never re-flows mid-animation.
+      const entrance = gsap.timeline({ defaults: { ease: 'expo.out' }, paused: true })
       entrance.fromTo('.site-header', { y: -24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.72 })
       entrance.fromTo('.hero-topline, .eyebrow, .hero-intro, .hero-meta, .hero-bottomline, .side-index', { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.72, stagger: 0.075 }, '-=0.4')
       entrance.fromTo(letters, { yPercent: 125, rotate: 7, skewY: 5 }, { yPercent: 0, rotate: 0, skewY: 0, duration: 0.95, stagger: 0.07, ease: 'power3.out' }, '-=0.65')
       entrance.fromTo('.title-line-last', { x: 90 }, { x: 0, duration: 0.9, ease: 'power3.out' }, '<')
+
+      let entranceStarted = false
+      const startEntrance = () => {
+        if (entranceStarted) return
+        entranceStarted = true
+        clearTimeout(failSafe)
+        ScrollTrigger.refresh()
+        entrance.play()
+      }
+      const failSafe = setTimeout(startEntrance, 1000)
+      cleanups.push(() => { entranceStarted = true; clearTimeout(failSafe) })
+      const fontLoads = document.fonts
+        ? Promise.all([
+            document.fonts.load('400 1em "Bodoni Moda"'),
+            document.fonts.load('700 1em "Bodoni Moda"'),
+            document.fonts.load('500 1em "Space Grotesk"'),
+          ])
+        : Promise.resolve()
+      Promise.resolve(fontLoads).catch(() => {}).then(() => requestAnimationFrame(startEntrance))
     }
 
     const role = hero.querySelector('.role-word')
