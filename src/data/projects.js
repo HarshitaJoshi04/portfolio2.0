@@ -1,40 +1,33 @@
-// Replace these bracketed values and media paths with your own project details.
-// An empty path (or a bracketed placeholder path) renders a designed fallback.
-//
-// Field reference:
-//   name         — project title shown on the card
-//   category     — short label, e.g. "Web App", "AI SaaS", "Client Website"
-//   year         — e.g. "2026"
-//   description  — concise one-line summary of the project and its value
-//   technologies — array of tech tags, e.g. ["React", "Next.js", "Tailwind CSS"]
-//   liveUrl      — full https:// URL to the live website (or leave bracketed)
-//   githubUrl    — full https:// URL to the GitHub repo (or leave bracketed)
-//   media        — { image: '/images/project-01.jpg', video: '', poster: '' }
+import playroom from "../../dist/assets/playroom.png";
+import playroom1 from "../../dist/assets/playroom.mp4";
+import clothingbrand from "../../dist/assets/clothing-brand.png";
+import clothingbrand1 from "../../dist/assets/clothing-brand.mp4";
+
 
 export const projects = [
   {
-    id: 'project-01',
-    number: '01',
-    name: '[PROJECT NAME]',
-    category: '[CATEGORY]',
-    year: '[YEAR]',
-    description: '[ONE-LINE PROJECT DESCRIPTION]',
-    technologies: ['React', 'Tailwind CSS'],
-    liveUrl: '[LIVE URL]',
-    githubUrl: '[GITHUB URL]',
-    media: { image: '[IMAGE PATH]', video: '', poster: '' },
+    id: "project-01",
+    number: "01",
+    name: "Playroom",
+    category: "Web Development",
+    description: "A modern, interactive web experience with a playful visual identity.",
+    technologies: ["React", "Tailwind CSS"],
+    liveUrl: "https://playroom-peach.vercel.app/",
+    media: {
+      image: playroom,
+      video: playroom1,
+    },
   },
   {
     id: 'project-02',
     number: '02',
-    name: '[PROJECT NAME]',
-    category: '[CATEGORY]',
-    year: '[YEAR]',
-    description: '[ONE-LINE PROJECT DESCRIPTION]',
-    technologies: ['Next.js', 'TypeScript'],
-    liveUrl: '[LIVE URL]',
-    githubUrl: '[GITHUB URL]',
-    media: { image: '[IMAGE PATH]', video: '', poster: '' },
+    name: 'Clothing-Store',
+    category: 'Web Development',
+    description: 'A modern, interactive web experience for a clothing brand.',
+    technologies: ['React.js', 'Tailwind CSS', 'Node.js','javascript'],
+    liveUrl: 'https://clothing-brand-gray.vercel.app/#shop',
+   
+    media: { image: clothingbrand, video:clothingbrand1 ,  },
   },
   {
     id: 'project-03',
