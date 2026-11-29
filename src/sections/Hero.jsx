@@ -72,11 +72,7 @@ export default function Hero() {
             <br />
             based in India
           </span>
-          <span className="topline-center">
-            Designing with feeling
-            <br />
-            Building for the web
-          </span>
+
           <span className="topline-year">Portfolio / 2026</span>
         </div>
         <div className="hero-content">

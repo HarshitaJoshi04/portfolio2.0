@@ -333,6 +333,19 @@
   .pm-facts > div { grid-template-columns: 6rem 1fr; }
 }
 
+/* The global `a { color: inherit }` rule is unlayered, so it beats Tailwind's
+   text-colour utilities and made the "Visit live site" text dark-on-dark.
+   Setting the colours explicitly here fixes the invisible button text. */
+.project-modal-content a.pm-action-primary {
+  color: #f3f1ea;
+}
+.project-modal-content a.pm-action-outline {
+  color: #14130f;
+}
+.project-modal-content a.pm-action-outline:hover {
+  color: #f3f1ea;
+}
+
 /* ============ TABLET + MOBILE (below 1024px) ============
    Desktop (>= 1024px) is untouched. Below that the modal becomes a normal,
    naturally scrolling page: no fixed-height containers, nothing clipped. */

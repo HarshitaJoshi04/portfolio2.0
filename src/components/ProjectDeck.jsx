@@ -401,7 +401,7 @@ export default function ProjectDeck({ projects }) {
                       href={active.liveUrl}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="pm-action inline-flex items-center gap-1.5 rounded-full bg-[#14130f] px-5 py-3 text-sm font-medium text-[#f3f1ea] transition hover:-translate-y-0.5"
+                      className="pm-action pm-action-primary inline-flex items-center gap-1.5 rounded-full bg-[#14130f] px-5 py-3 text-sm font-medium text-[#f3f1ea] transition hover:-translate-y-0.5"
                     >
                       Visit live site <ArrowUpRight size={16} />
                     </a>
@@ -411,7 +411,7 @@ export default function ProjectDeck({ projects }) {
                       href={active.githubUrl}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="pm-action inline-flex items-center gap-1.5 rounded-full border border-[#14130f] px-5 py-3 text-sm font-medium transition hover:-translate-y-0.5 hover:bg-[#14130f] hover:text-[#f3f1ea]"
+                      className="pm-action pm-action-outline inline-flex items-center gap-1.5 rounded-full border border-[#14130f] px-5 py-3 text-sm font-medium transition hover:-translate-y-0.5 hover:bg-[#14130f] hover:text-[#f3f1ea]"
                     >
                       View code <ArrowUpRight size={16} />
                     </a>
