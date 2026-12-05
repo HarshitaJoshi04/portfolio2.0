@@ -567,3 +567,15 @@
 @media (prefers-reduced-motion: reduce) {
   .deck-card-cta, .pm-btn, .pm-close { transition: none; }
 }
+
+.project-deck-card {
+  width: var(--deck-card-width);
+  aspect-ratio: 3 / 4.3;
+  display: flex;
+}
+@media (min-width: 1024px) {
+  .project-deck { --deck-card-width: 320px; min-height: 680px; }
+}
+@media (min-width: 1280px) {
+  .project-deck { --deck-card-width: 340px; min-height: 720px; }
+}

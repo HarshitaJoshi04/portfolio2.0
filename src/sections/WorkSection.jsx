@@ -41,13 +41,15 @@ export default function WorkSection() {
           <p className="work-heading-note">Websites, full-stack apps<br />&amp; AI-powered products.</p>
         </header>
 
-        <div className="work-list-wrap">
-          <ProjectDeck projects={projects} />
-          <div className="work-list-foot flex items-center justify-between">
-            <span>Ready for client projects</span>
-            <span>01 — {count} <ArrowUpRight size={14} /></span>
-          </div>
-        </div>
+<div className="work-list-wrap">
+  <div className="work-deck-scale">
+    <ProjectDeck projects={projects} />
+  </div>
+  <div className="work-list-foot flex items-center justify-between">
+    <span>Ready for client projects</span>
+    <span>01 — {count} <ArrowUpRight size={14} /></span>
+  </div>
+</div>
 
         <div className="work-bottomline flex items-end justify-between">
           <p>Designed for clarity.<br /><em>Built for results.</em></p>

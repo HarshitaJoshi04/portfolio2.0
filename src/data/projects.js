@@ -4,69 +4,55 @@ import clothingbrand from "../assets/clothing-brand.png";
 import clothingbrand1 from "../assets/clothing-brand.mp4";
 import invoice from "../assets/invoice.png";
 import invoice1 from "../assets/invoice.mp4";
-import kzEdxPoster from "../assets/kzEdxPoster.png";
+import personalExpense from "../assets/personal-expense.png";
+import personalExpense1 from "../assets/personal-expense.mp4";
+
 export const projects = [
-    {
+  {
     id: 'project-01',
     number: '01',
     name: 'Invoice Automation',
-    category: '[CATEGORY]',
-    year: '[YEAR]',
-    description: 'A interactive web experience for automating invoice generation and management.',
-    technologies: ['Next.js', 'Node.js', , 'MongoDB','n8n'],
+    category: 'Full-Stack Development',
+    description:
+      'A web app that automates invoice generation and management, with workflow automation handled through n8n.',
+    technologies: ['Next.js', 'Node.js', 'MongoDB', 'n8n'],
     liveUrl: 'https://ai-invoice-fv19.onrender.com',
-    media: { image: invoice, video: invoice1 },
+    media: { image: invoice, video:invoice1, poster: null },
   },
   {
-    id: "project-02",
-    number: "02",
-    name: "Playroom",
-    category: "Web Development",
-    description: "A modern, interactive web experience with a playful visual identity.",
-    technologies: ["React", "Tailwind CSS"],
-    liveUrl: "https://playroom-peach.vercel.app/",
-    media: {
-      image: playroom,
-      video: playroom1,
-    },
+    id: 'project-02',
+    number: '02',
+    name: 'Playroom',
+    category: 'Web Development',
+    description:
+      'A modern, interactive web experience with a playful visual identity.',
+    technologies: ['React', 'Tailwind CSS'],
+    liveUrl: 'https://playroom-peach.vercel.app/',
+    media: { image: playroom, video: playroom1, poster: null },
   },
   {
     id: 'project-03',
     number: '03',
-    name: 'Clothing-Store',
+    name: 'Clothing Store',
     category: 'Web Development',
-    description: 'A modern, interactive web experience for a clothing brand.',
-    technologies: ['React.js', 'Tailwind CSS', ,'javascript'],
+    description:
+      'A modern, interactive storefront experience for a clothing brand.',
+    technologies: ['React', 'Tailwind CSS', 'JavaScript'],
     liveUrl: 'https://clothing-brand-gray.vercel.app/#shop',
-   
-    media: { image: clothingbrand, video:clothingbrand1 ,  },
+    media: { image: clothingbrand, video: clothingbrand1, poster: null },
   },
-
-  
-{
-  id: 'project-04',
-  number: '04',
-  name: 'KZ EDX Pro',
-  category: 'Product Campaign / Graphic Design',
-  year: '2026',
-  description: 'A product campaign concept for the KZ EDX Pro in-ear monitors. I photographed the earphones in warm, directional light and designed a minimalist editorial poster around the tagline "Hear every detail."',
-  technologies: ['Canva', 'Product Photography'],
-  liveUrl: '',
-  media: { image: kzEdxPoster, video: '', poster: '' },
-},
   {
-    id: 'project-05',
-    number: '05',
-    name: '[PROJECT NAME]',
-    category: '[CATEGORY]',
-    year: '[YEAR]',
-    description: '[ONE-LINE PROJECT DESCRIPTION]',
-    technologies: ['React', 'GSAP'],
-    liveUrl: '[LIVE URL]',
-    githubUrl: '[GITHUB URL]',
-    media: { image: '[IMAGE PATH]', video: '', poster: '' },
+    id: 'project-04',
+    number: '04',
+    name: 'Personal Expense Tracker',
+    category: 'Full-Stack Development',
+    description:
+      'A modern, interactive app for tracking and managing personal expenses.',
+    technologies: ['React', 'Tailwind CSS', 'Node.js', 'MongoDB'],
+    liveUrl: null, // not deployed yet; hide the "Live" button when null
+    media: { image: personalExpense, video: personalExpense1, poster: null },
   },
-]
+];
 
 export function hasProjectValue(value) {
   return typeof value === 'string' && value.trim().length > 0 && !/^\[[^\]]+\]$/.test(value.trim())

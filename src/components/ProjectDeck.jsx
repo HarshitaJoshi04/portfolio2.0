@@ -40,15 +40,16 @@ function canUsePreview() {
   return window.matchMedia('(hover: hover) and (pointer: fine)').matches
 }
 
-function ProjectFallback({ number, label }) {
+function ProjectFallback({ number, label, fill = false })  {
   return (
     <div
-      className="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden"
+      className={`relative flex w-full items-center justify-center overflow-hidden ${fill ? 'h-full' : 'aspect-[4/5]'}`}
       style={{
         background:
           'radial-gradient(circle at 30% 20%, rgba(114, 188, 235, 0.26), transparent 62%), linear-gradient(160deg, #0b1a30, #050b16)',
       }}
     >
+
       <span
         className="absolute inset-0 opacity-[0.14]"
         aria-hidden="true"
@@ -67,7 +68,7 @@ function ProjectFallback({ number, label }) {
   )
 }
 
-function ProjectVisual({ project, number = '01', label = 'Project preview' }) {
+function ProjectVisual({ project, number = '01', label = 'Project preview', preferVideo = false, fill = false }) {
   const { image, video, poster } = getProjectMedia(project)
   const [videoFailed, setVideoFailed] = useState(false)
   const [imageFailed, setImageFailed] = useState(false)
@@ -77,28 +78,33 @@ function ProjectVisual({ project, number = '01', label = 'Project preview' }) {
     setImageFailed(false)
   }, [image, video])
 
-  const showVideo = Boolean(video) && !videoFailed
+  // Video only when asked for (modal), or when there is no image at all
+  const showVideo = Boolean(video) && !videoFailed && (preferVideo || !image)
   const showImage = Boolean(image) && !imageFailed && !showVideo
 
+  const mediaClass = fill
+    ? 'block h-full w-full object-cover object-top'
+    : 'block h-auto w-full'
+
   return (
-    <div className="w-full">
+    <div className={fill ? 'h-full w-full' : 'w-full'}>
       {showVideo && (
         <video
-          className="block h-auto w-full"
+          className={mediaClass}
           src={video}
           poster={poster || image || undefined}
           autoPlay
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="auto"
           onError={() => setVideoFailed(true)}
           aria-label={label}
         />
       )}
       {!showVideo && showImage && (
         <img
-          className="block h-auto w-full"
+          className={mediaClass}
           src={image}
           alt={label}
           loading="lazy"
@@ -106,11 +112,10 @@ function ProjectVisual({ project, number = '01', label = 'Project preview' }) {
           onError={() => setImageFailed(true)}
         />
       )}
-      {!showVideo && !showImage && <ProjectFallback number={number} label={label} />}
+      {!showVideo && !showImage && <ProjectFallback number={number} label={label} fill={fill} />}
     </div>
   )
 }
-
 export default function ProjectDeck({ projects }) {
   const { play } = useSound()
   const [spread, setSpread] = useState(false)
@@ -278,15 +283,15 @@ export default function ProjectDeck({ projects }) {
               className="project-deck-card absolute left-1/2 top-1/2 text-left transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)]"
             >
               <div
-                className={`flex h-full flex-col gap-3 rounded-2xl border border-white/10 bg-[#1b1a16] p-2.5 text-[#f3f1ea] shadow-2xl transition-transform duration-500 ${
-                  spread && hover === i ? '-translate-y-6 scale-105' : ''
-                }`}
+                className={`flex h-full flex-col gap-3 rounded-2xl border border-white/10 bg-[#1b1a16] p-2.5 text-[#f3f1ea] shadow-2xl transition-transform duration-500 ${spread && hover === i ? '-translate-y-6 scale-105' : ''
+                  }`}
               >
                 <div
-                  className="relative w-full overflow-hidden rounded-xl"
+                  className="relative min-h-0 w-full flex-1 overflow-hidden rounded-xl"
                   style={{ background: `radial-gradient(120% 90% at 20% 0%, ${p.accent || '#c9ff4d'}, #12110e 70%)` }}
                 >
-                  <ProjectVisual project={p} number={String(i + 1).padStart(2, '0')} label={`${p.name} preview`} />
+                  <ProjectVisual project={p} number={String(i + 1).padStart(2, '0')} label={`${p.name} preview`} fill />
+
                   <span className="absolute bottom-1.5 left-2.5 z-10 font-serif text-2xl leading-none text-white mix-blend-difference sm:bottom-2 sm:left-3 sm:text-4xl">
                     {String(i + 1).padStart(2, '0')}
                   </span>
@@ -345,9 +350,8 @@ export default function ProjectDeck({ projects }) {
           />
 
           <article
-            className={`project-modal-panel relative grid overflow-auto rounded-[28px] bg-[#f3f1ea] text-[#14130f] shadow-2xl transition-all duration-700 ease-[cubic-bezier(.16,1,.3,1)] lg:grid-cols-2 ${
-              visible ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-12 scale-95 opacity-0'
-            }`}
+            className={`project-modal-panel relative grid overflow-auto rounded-[28px] bg-[#f3f1ea] text-[#14130f] shadow-2xl transition-all duration-700 ease-[cubic-bezier(.16,1,.3,1)] lg:grid-cols-2 ${visible ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-12 scale-95 opacity-0'
+              }`}
           >
             <button
               onClick={closeModal}
@@ -365,6 +369,7 @@ export default function ProjectDeck({ projects }) {
                 project={active}
                 number={String(activeIndex + 1).padStart(2, '0')}
                 label={`${active.name} preview`}
+                preferVideo
               />
             </div>
 
