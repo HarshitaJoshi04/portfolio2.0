@@ -6,7 +6,8 @@ import invoice from "../assets/invoice.png";
 import invoice1 from "../assets/invoice.mp4";
 import personalExpense from "../assets/personal-expense.png";
 import personalExpense1 from "../assets/personal-expense.mp4";
-
+import clickMe1 from "../assets/clickMe.mp4";
+import clickMe from "../assets/clickMe.png";
 export const projects = [
   {
     id: 'project-01',
@@ -49,9 +50,25 @@ export const projects = [
     description:
       'A modern, interactive app for tracking and managing personal expenses.',
     technologies: ['React', 'Tailwind CSS', 'Node.js', 'MongoDB'],
-    liveUrl: null, // not deployed yet; hide the "Live" button when null
+    liveUrl: 'https://personal-finance01-zeta.vercel.app/', // not deployed yet; hide the "Live" button when null
     media: { image: personalExpense, video: personalExpense1, poster: null },
   },
+  {
+  id: 'project-05',
+  number: '05',
+  name: 'Click Me',
+  category: 'Interactive Web Experience',
+  tag: 'Creative Development',
+  description:
+    'An experimental interactive web experience featuring playful interactions, smooth animations, and immersive visual effects.',
+  technologies: ['React', 'JavaScript', 'CSS', 'GSAP'],
+  liveUrl: 'after-the-click-xi.vercel.app',
+  media: {
+    image: clickMe,
+    video: clickMe1,
+    poster: clickMe,
+  },
+},
 ];
 
 export function hasProjectValue(value) {
