@@ -62,11 +62,11 @@ export const projects = [
   description:
     'An experimental interactive web experience featuring playful interactions, smooth animations, and immersive visual effects.',
   technologies: ['React', 'JavaScript', 'CSS', 'GSAP'],
-  liveUrl: 'after-the-click-xi.vercel.app',
+  liveUrl: 'https://after-the-click-xi.vercel.app/',
   media: {
     image: clickMe,
     video: clickMe1,
-    poster: clickMe,
+    poster: null,
   },
 },
 ];
